@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pal AI - Your personal AI companion</title>
+  <meta name="description" content="Pal AI is a personal chatbot that learns about you through conversation and adapts to your style.">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- Setup notice (shown when .env is not filled in) -->
+<div id="setup" class="screen hidden">
+  <div class="card">
+    <img src="/logo.svg" alt="Pal AI logo" class="logo-lg">
+    <h1>Almost there</h1>
+    <p>Pal needs its keys before it can start. Open the <code>.env</code> file in the project folder and fill in:</p>
+    <ul id="setup-missing"></ul>
+    <p class="muted">Then restart the server (<code>npm start</code>) and refresh this page.</p>
+  </div>
+</div>
+
+<!-- Login -->
+<div id="auth" class="screen hidden">
+  <div class="card">
+    <img src="/logo.svg" alt="Pal AI logo" class="logo-lg">
+    <h1>Meet Pal</h1>
+    <p class="muted">Your personal AI that learns you through chat.</p>
+    <button id="google-btn" class="btn btn-outline wide">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.600 1.200 9.100 3.600l6.800-6.800C35.800 2.400 30.300 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.900 6.100C12.400 13.600 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M46.500 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.700c-.6 3-2.300 5.500-4.800 7.200l7.600 5.900c4.400-4.100 7-10.100 7-17.600z"/><path fill="#FBBC05" d="M10.500 28.700A14.500 14.500 0 0 1 9.500 24c0-1.600.3-3.200.9-4.700l-7.900-6.100A24 24 0 0 0 0 24c0 3.900.9 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>
+      Continue with Google
+    </button>
+    <div class="divider"><span>or</span></div>
+    <form id="auth-form" autocomplete="on">
+      <input id="auth-email" type="email" placeholder="Email" required autocomplete="email">
+      <input id="auth-pass" type="password" placeholder="Password (min 6 characters)" required minlength="6" autocomplete="current-password">
+      <button class="btn btn-primary wide" id="auth-submit" type="submit">Log in</button>
+    </form>
+    <p id="auth-error" class="error hidden"></p>
+    <p class="muted small"><span id="auth-switch-text">New here?</span> <a href="#" id="auth-switch">Create an account</a> &middot; <a href="#" id="auth-reset">Forgot password?</a></p>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <div id="backdrop" class="backdrop"></div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="side-top">
+      <div class="brand"><img src="/logo.svg" alt="" class="logo-sm"><span id="brand-name">Pal</span></div>
+      <button id="new-chat" class="btn btn-primary wide">+ New chat</button>
+    </div>
+    <div class="side-scroll">
+      <div id="projects-block">
+        <div class="side-head"><span>Projects</span><button id="new-project" class="icon-btn sm" title="New project" aria-label="New project">＋</button></div>
+        <div id="project-list" class="project-list"></div>
+      </div>
+      <div id="project-banner" class="project-banner hidden">
+        <button id="proj-back" class="link-btn">‹ All chats</button>
+        <div class="proj-title"><span id="proj-name">Project</span><button id="proj-edit" class="icon-btn sm" title="Project settings" aria-label="Project settings">⚙️</button></div>
+      </div>
+      <div class="side-head"><span id="chats-label">Chats</span></div>
+      <nav id="chat-list" class="chat-list" aria-label="Your chats"></nav>
+    </div>
+    <div class="side-bottom">
+      <button class="side-link" data-open="memory">🧠 What Pal knows</button>
+      <button class="side-link" data-open="knowledge">📄 Knowledge files</button>
+      <button class="side-link" data-open="settings">⚙️ Customize Pal</button>
+      <div class="user-row">
+        <div id="user-avatar" class="avatar">U</div>
+        <div class="user-meta"><div id="user-name" class="user-name">User</div></div>
+        <button id="logout" class="icon-btn" title="Log out" aria-label="Log out">⎋</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="menu-btn" class="icon-btn menu-btn" aria-label="Open menu">☰</button>
+      <div id="chat-title" class="chat-title">New chat</div>
+      <div id="memory-toast" class="toast hidden">🧠 Saved to memory</div>
+      <button id="voice-toggle" class="voice-toggle" title="Hands-free voice chat" aria-pressed="false">🎧 Voice chat</button>
+    </header>
+
+    <section id="messages" class="messages" aria-live="polite">
+      <div id="welcome" class="welcome">
+        <img src="/logo.svg" alt="Pal AI logo" class="logo-lg">
+        <h2 id="welcome-title">Hi, I'm Pal</h2>
+        <p class="muted">Tell me about yourself, ask me anything, or teach me how you like things done.</p>
+        <div class="suggestions" id="suggestions"></div>
+      </div>
+    </section>
+
+    <footer class="composer-wrap">
+      <div id="voice-status" class="voice-status hidden"></div>
+      <form id="composer" class="composer">
+        <div id="attach-chips" class="attach-chips hidden"></div>
+        <input id="attach-input" type="file" hidden multiple accept=".txt,.md,.pdf,.csv,.json,.js,.ts,.py,.html,.css,.xml,.log,.java,.c,.cpp,.sql,text/plain,application/pdf">
+        <button id="attach" class="tool-btn" type="button" title="Attach a file" aria-label="Attach a file">📎</button>
+        <textarea id="input" rows="1" placeholder="Message Pal..." aria-label="Message Pal"></textarea>
+        <button id="mic" class="tool-btn" type="button" title="Speak" aria-label="Speak">🎤</button>
+        <button id="send" class="send" type="submit" aria-label="Send">➤</button>
+      </form>
+      <div class="hint">Pal can make mistakes. Say “remember …” to teach it something.</div>
+    </footer>
+  </main>
+</div>
+
+<!-- Modals -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="modal-title"></h3><button id="modal-close" class="icon-btn" aria-label="Close">✕</button></div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

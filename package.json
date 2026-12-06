@@ -1,0 +1,15 @@
+{
+  "name": "pal-ai",
+  "version": "1.0.0",
+  "description": "Pal AI - a customizable chatbot that learns from your chats (Groq + Firebase)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
