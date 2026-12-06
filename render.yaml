@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: pal-ai
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_AUTH_DOMAIN
+        value: pal-ai-a89f6.firebaseapp.com
+      - key: FIREBASE_PROJECT_ID
+        value: pal-ai-a89f6
+      - key: FIREBASE_APP_ID
+        value: "1:944919485010:web:4830ee06afa2a180b69d8b"
+      - key: GROQ_CHAT_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_FAST_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_WHISPER_MODEL
+        value: whisper-large-v3-turbo
+      - key: RATE_LIMIT_PER_MIN
+        value: "40"
